@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import { useStore } from "../store/store";
 import { Button, Card, PageHeader } from "../components/ui";
 import { Agency, DEAL_STAGES } from "../types";
+import { WebsiteIntegrations } from "../components/WebsiteIntegrations";
 
 export function Settings() {
   const { data, saveSettings, reset, toast, live, isAdmin } = useStore();
@@ -48,6 +49,7 @@ export function Settings() {
         </Card>}
         <div><button type="submit" className="btn btn-primary">Save changes</button></div>
       </form>
+      <div className="settings int-section"><WebsiteIntegrations /></div>
     </>
   );
 }

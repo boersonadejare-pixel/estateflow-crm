@@ -275,10 +275,10 @@ export function Overview() {
                   const x = interestedProperty(data, l);
                   return (
                     <tr key={l.id} onClick={(e) => { if (!(e.target as HTMLElement).closest("a, button")) go("leads", l.id); }}>
-                      <td data-l="Lead"><a href={`#leads-${l.id}`}><Person name={l.name} /></a></td>
+                      <td data-l="Lead"><a href={`#leads-${l.id}`}><Person name={l.name} /></a>{l.isTest && <span className="badge tone-violet test-mark">Test</span>}</td>
                       <td data-l="Contact"><span className="two">{l.phone}<small>{l.email}</small></span></td>
                       <td data-l="Source">{l.source}</td>
-                      <td data-l="Property">{x ? <a className="cell-link" href={`#properties-${x.id}`}>{x.title}</a> : <span className="two">{l.interest}<small>{l.location}</small></span>}</td>
+                      <td data-l="Property">{x ? <a className="cell-link" href={`#properties-${x.id}`}>{x.title}</a> : <span className="two">{l.interest ?? "Any type"}<small>{l.location}</small></span>}</td>
                       <td data-l="Agent">{agent(l.agentId)?.name}</td>
                       <td data-l="Status"><Badge label={leadStage(data, l)} /></td>
                       <td data-l="Added"><span className="two">{fmtShort(l.createdAt)}<small>{lastContact(data, l) ? `Contact: ${relDay(lastContact(data, l)!)}` : "Not contacted"}</small></span></td>

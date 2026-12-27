@@ -67,7 +67,7 @@ export function Leads({ id }: { id?: string }) {
                 <tbody>
                   {rows.slice(current * PAGE, (current + 1) * PAGE).map((l) => (
                     <tr key={l.id} onClick={() => go("leads", l.id)}>
-                      <td data-l="Lead"><a href={`#leads-${l.id}`}><Person name={l.name} sub={`${l.interest}, ${l.location}`} /></a></td>
+                      <td data-l="Lead"><a href={`#leads-${l.id}`}><Person name={l.name} sub={[l.interest, l.location].filter(Boolean).join(", ") || undefined} /></a>{l.isTest && <span className="badge tone-violet test-mark">Test</span>}</td>
                       <td data-l="Contact"><span className="two">{l.phone}<small>{l.email}</small></span></td>
                       <td data-l="Status"><Badge label={leadStage(data, l)} /></td>
                       <td data-l="Source">{l.source}</td>
@@ -101,7 +101,7 @@ function LeadDetail({ lead: l }: { lead: Lead }) {
   const { data, update, remove, toast, addNote, convertLead, isAdmin } = useStore();
   const [note, setNote] = useState("");
   const [form, setForm] = useState<FormKind | null>(null);
-  const match = data.properties.filter((p) => p.status === "Available" && p.listing === "Sale" && p.type === l.interest && (!l.budget || p.price <= l.budget * 1.2));
+  const match = data.properties.filter((p) => p.status === "Available" && p.listing === "Sale" && (!l.interest || p.type === l.interest) && (!l.budget || p.price <= l.budget * 1.2));
 
   const setStatus = (status: Lead["status"]) => {
     if (status === "Converted") {
@@ -121,6 +121,7 @@ function LeadDetail({ lead: l }: { lead: Lead }) {
           <Button onClick={() => setForm("appointment")}><CalendarPlus size={15} />Schedule</Button>
           <Button variant="primary" onClick={() => setForm("deal")}><Handshake size={15} />Create deal</Button>
         </>}>
+        {l.isTest && <p className="notice">Test enquiry from a demonstration integration. It is not from a real customer.</p>}
         <div className="contact-lines">
           <span><Phone size={15} />{l.phone}</span><span><Mail size={15} />{l.email}</span>
         </div>
@@ -129,9 +130,9 @@ function LeadDetail({ lead: l }: { lead: Lead }) {
           <div><dt>Assigned agent</dt><dd>{!isAdmin ? data.agents.find((a) => a.id === l.agentId)?.name : <Select label="Assigned agent" value={l.agentId} onChange={(v) => { update("leads", l.id, { agentId: v }); toast("Lead reassigned"); }} options={data.agents.map((a) => [a.id, a.name] as [string, string])} />}</dd></div>
           <div><dt>Source</dt><dd>{l.source}</dd></div>
           <div><dt>Budget</dt><dd>{l.budget ? moneyFull(l.budget) : "Not set"}</dd></div>
-          <div><dt>Interested in</dt><dd>{interestedProperty(data, l) ? <a className="link" href={`#properties-${interestedProperty(data, l)!.id}`}>{interestedProperty(data, l)!.title}</a> : l.interest}</dd></div>
+          <div><dt>Interested in</dt><dd>{interestedProperty(data, l) ? <a className="link" href={`#properties-${interestedProperty(data, l)!.id}`}>{interestedProperty(data, l)!.title}</a> : l.interest ?? "Not specified"}</dd></div>
           <div><dt>Last contact</dt><dd>{lastContact(data, l) ? fmtDate(lastContact(data, l)!) : "Not yet contacted"}</dd></div>
-          <div><dt>Preferred area</dt><dd>{l.location}</dd></div>
+          <div><dt>Preferred area</dt><dd>{l.location || "Not specified"}</dd></div>
         </dl>
 
         {l.contactId && data.deals.some((d) => d.contactId === l.contactId) && (<>
@@ -139,7 +140,7 @@ function LeadDetail({ lead: l }: { lead: Lead }) {
           <ul className="mini">{data.deals.filter((d) => d.contactId === l.contactId).map((d) => <li key={d.id}><a href={`#deals-${d.id}`}>{d.title}</a><span>{money(d.value)} <Badge label={d.stage} /></span></li>)}</ul>
         </>)}
         <h3>Matching listings</h3>
-        {match.length === 0 ? <p className="muted">No available {l.interest.toLowerCase()} listings within this budget.</p> : (
+        {match.length === 0 ? <p className="muted">No available {l.interest?.toLowerCase()} listings within this budget.</p> : (
           <ul className="mini">{match.slice(0, 3).map((p) => <li key={p.id}><a href={`#properties-${p.id}`}>{p.title}</a><span>{money(p.price)}</span></li>)}</ul>
         )}
 

@@ -35,6 +35,8 @@ interface Store {
   markRead: (ids: ID[]) => void;
   invite: (member: Data["agents"][number]) => void;
   reset: () => void;
+  /** Fetches the latest records (live mode). */
+  reload: () => Promise<void>;
   signOut: () => void;
   toast: (text: string) => void;
   toasts: Toast[];
@@ -147,9 +149,10 @@ export function StoreProvider({ children, me = DEMO_ME, initial, remote, onSignO
       toast("Sending invitation…");
       send(async (r) => { await r.invite(member); toast(`Invitation sent to ${member.email}`); });
     },
+    reload: refresh,
     reset: () => { setData(createSeed()); toast("Demo data restored"); },
     signOut: () => (onSignOut ? onSignOut() : toast("Sign-in is off in demo mode")),
-  }), [data, me, remote, toasts, toast, send, onSignOut]);
+  }), [data, me, remote, toasts, toast, send, refresh, onSignOut]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

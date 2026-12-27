@@ -80,7 +80,7 @@ export function interestedProperty(data: Data, l: Lead): Property | undefined {
 }
 
 export function interactions(data: Data) {
-  const notes = data.leads.flatMap((l) => l.notes.filter((n) => n.text !== "Enquiry received and logged." && n.text !== "Lead added manually.")
+  const notes = data.leads.flatMap((l) => l.notes.filter((n) => !n.system && n.text !== "Enquiry received and logged." && n.text !== "Lead added manually.")
     .map((n) => ({ date: n.date, who: l.name, text: n.text, kind: "Note", link: `leads-${l.id}`, agentId: l.agentId })));
   const met = data.appointments.filter((a) => a.status === "Completed")
     .map((a) => ({ date: a.date, who: a.client, text: a.title.replace(`${a.type}: `, ""), kind: a.type as string, link: a.contactId ? `contacts-${a.contactId}` : `leads-${a.leadId}`, agentId: a.agentId }));
@@ -93,7 +93,7 @@ const appointmentsFor = (data: Data, l: Lead) => data.appointments.filter((a) =>
 /** When someone last spoke to or met this lead. */
 export function lastContact(data: Data, l: Lead): string | undefined {
   return [
-    ...l.notes.filter((n) => !SYSTEM_NOTES.includes(n.text)).map((n) => n.date),
+    ...l.notes.filter((n) => !n.system && !SYSTEM_NOTES.includes(n.text)).map((n) => n.date),
     ...appointmentsFor(data, l).filter((a) => a.status === "Completed").map((a) => a.date),
   ].sort().pop();
 }

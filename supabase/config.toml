@@ -1,0 +1,3 @@
+# Used by the Supabase CLI. In the dashboard, set the same switch on each function's settings.
+[functions.submit-website-lead]
+verify_jwt = false
